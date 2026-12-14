@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapView
 
 /**
@@ -18,6 +19,8 @@ fun MapLibreView(
 ) {
     val context = LocalContext.current
     val mapView = remember {
+        // 初始化 MapLibre（无 API Key，使用内嵌 CARTO 样式；幂等）
+        MapLibre.getInstance(context)
         MapView(context).apply {
             getMapAsync { map -> controller.bind(map) }
         }
