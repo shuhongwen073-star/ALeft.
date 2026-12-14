@@ -24,10 +24,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aleft.app.core.data.db.FlightRecordEntity
 import com.aleft.app.core.designsystem.components.SectionHeader
 import com.aleft.app.core.designsystem.components.StatCard
 
@@ -39,8 +43,8 @@ fun HomeScreen(
     onAudio: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val summary = viewModel.summary
-    val recent = viewModel.recentFlights
+    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    val recent by viewModel.recentFlights.collectAsStateWithLifecycle()
 
     Scaffold(
         floatingActionButton = {
@@ -108,7 +112,7 @@ fun HomeScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                 )
                                 Text(
-                                    text = "${record.actualMinutes} 分钟 · ${record.status}",
+                                    text = "${record.actualSeconds / 60} 分钟 · ${record.status}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -130,7 +134,7 @@ fun HomeScreen(
 @Composable
 private fun QuickEntry(
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

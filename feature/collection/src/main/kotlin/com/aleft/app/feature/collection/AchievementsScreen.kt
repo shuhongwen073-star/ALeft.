@@ -19,11 +19,13 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.aleft.app.core.common.model.Achievement
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aleft.app.core.data.achievement.AchievementState
 import com.aleft.app.core.designsystem.components.ALeftTopBar
 import com.aleft.app.core.designsystem.components.Tag
 import com.aleft.app.core.designsystem.components.iconFor
@@ -33,7 +35,7 @@ fun AchievementsScreen(
     onBack: () -> Unit,
     viewModel: AchievementsViewModel = hiltViewModel(),
 ) {
-    val achievements = viewModel.achievements
+    val achievements by viewModel.achievements.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         ALeftTopBar(title = "成就", onBack = onBack)
@@ -49,7 +51,7 @@ fun AchievementsScreen(
 }
 
 @Composable
-private fun AchievementCard(achievement: Achievement) {
+private fun AchievementCard(achievement: AchievementState) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Card(Modifier.fillMaxWidth()) {
         Row(
@@ -73,11 +75,7 @@ private fun AchievementCard(achievement: Achievement) {
                         else -> Tag("未解锁")
                     }
                 }
-                Text(
-                    text = achievement.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                )
+                Text(achievement.description, style = MaterialTheme.typography.bodySmall, color = muted)
                 if (!achievement.unlocked && achievement.target > 1) {
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(

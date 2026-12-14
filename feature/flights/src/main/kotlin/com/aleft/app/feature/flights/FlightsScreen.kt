@@ -15,11 +15,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.aleft.app.core.common.model.FlightRecordUi
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aleft.app.core.data.db.FlightRecordEntity
 import com.aleft.app.core.designsystem.components.ALeftTopBar
 import com.aleft.app.core.designsystem.components.EmptyState
 import com.aleft.app.core.designsystem.components.Tag
@@ -29,7 +31,7 @@ fun FlightsScreen(
     onBack: () -> Unit,
     viewModel: FlightsViewModel = hiltViewModel(),
 ) {
-    val records = viewModel.records
+    val records by viewModel.records.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         ALeftTopBar(title = "飞行记录", onBack = onBack)
@@ -43,7 +45,7 @@ fun FlightsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(records, key = { it.flightNo }) { record ->
+                items(records, key = { it.id }) { record ->
                     FlightRecordRow(record)
                 }
             }
@@ -52,7 +54,7 @@ fun FlightsScreen(
 }
 
 @Composable
-private fun FlightRecordRow(record: FlightRecordUi) {
+private fun FlightRecordRow(record: FlightRecordEntity) {
     val abandoned = record.status == "已放弃"
     Card(Modifier.fillMaxWidth()) {
         Row(
@@ -65,7 +67,7 @@ private fun FlightRecordRow(record: FlightRecordUi) {
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "${record.departureCity} → ${record.arrivalCity} · ${record.date}",
+                    text = record.flightNo,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -78,7 +80,7 @@ private fun FlightRecordRow(record: FlightRecordUi) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${record.actualMinutes} 分钟 · %.0f km".format(record.distanceKm),
+                    text = "${record.actualSeconds / 60} 分钟 · %.0f km".format(record.distanceKm),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
