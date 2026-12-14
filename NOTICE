@@ -21,7 +21,7 @@ ALeft. 使用以下开源软件与数据。感谢这些项目的作者与贡献�
 |------|-------------|
 | 机场数据 | OurAirports（Public Domain，公有领域） |
 | 地图数据 | OpenStreetMap（ODbL 1.0），标注 © OpenStreetMap contributors |
-| 地图瓦片 | CARTO Basemaps（需署名，合理使用限制），标注 © CARTO |
+| 地图瓦片 | OpenStreetMap 标准瓦片（ODbL），标注 © OpenStreetMap contributors |
 | 环境音 | ALeft. 程序化合成（原创） |
 | 应用图标字体 | Pacifico（SIL Open Font License 1.1） |
 

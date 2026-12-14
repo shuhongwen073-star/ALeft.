@@ -92,7 +92,7 @@ feature/{home, plan, boarding, flight, flights, stats, collection, audio, settin
 
 - 地图引擎：[MapLibre Native](https://maplibre.org/)（BSD-2-Clause）。
 - 地图数据：**© OpenStreetMap contributors**（ODbL）。
-- 瓦片服务：CARTO Basemaps（需署名，受合理使用频率限制）。
+- 瓦片服务：OpenStreetMap 标准瓦片（需署名，受合理使用频率限制）。
 
 > 本应用**不将 OpenStreetMap 公共瓦片服务器当作无限制免费服务**。正式发布请更换为自托管或授权的瓦片源。详见 [docs/MAP_SERVICE.md](docs/MAP_SERVICE.md)。
 
