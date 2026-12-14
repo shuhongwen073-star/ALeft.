@@ -1,0 +1,30 @@
+# NOTICE
+
+ALeft. 使用以下开源软件与数据。感谢这些项目的作者与贡献者。
+
+## 依赖库
+
+| 组件 | 许可 |
+|------|------|
+| Kotlin / kotlinx 库 | Apache License 2.0 |
+| AndroidX（Jetpack：Compose / Room / Navigation / Hilt / DataStore / Lifecycle / Core） | Apache License 2.0 |
+| Material Icons (androidx.compose.material) | Apache License 2.0 |
+| Hilt / Dagger | Apache License 2.0 |
+| MapLibre Native (Android) | BSD-2-Clause |
+| Media3 (androidx.media3) | Apache License 2.0 |
+| Robolectric（测试） | MIT License |
+| MockK / Turbine（测试） | Apache License 2.0 / Apache License 2.0 |
+
+## 数据与资源
+
+| 资源 | 来源 / 许可 |
+|------|-------------|
+| 机场数据 | OurAirports（Public Domain，公有领域） |
+| 地图数据 | OpenStreetMap（ODbL 1.0），标注 © OpenStreetMap contributors |
+| 地图瓦片 | CARTO Basemaps（需署名，合理使用限制），标注 © CARTO |
+| 环境音 | ALeft. 程序化合成（原创） |
+| 应用图标字体 | Pacifico（SIL Open Font License 1.1） |
+
+## 免责声明
+
+本应用为「模拟飞行」主题的专注工具，**不构成真实航空导航**。ALeft. 与任何真实航空公司、机场或航空导航机构无关。
