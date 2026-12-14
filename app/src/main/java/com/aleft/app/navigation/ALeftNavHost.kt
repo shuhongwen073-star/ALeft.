@@ -158,7 +158,7 @@ fun ALeftNavHost() {
                     arrival = route.arrival,
                     focusMinutes = route.focusMinutes,
                     onBack = { navController.popBackStack() },
-                    onBoard = { dep, arr, focus -> navController.navigate(FlightRoute(dep, arr, focus)) },
+                    onBoard = { dep, arr, focus, fn, rn -> navController.navigate(FlightRoute(dep, arr, focus, fn, rn)) },
                 )
             }
             composable<FlightRoute> { entry ->
@@ -167,6 +167,8 @@ fun ALeftNavHost() {
                     departure = route.departure,
                     arrival = route.arrival,
                     focusMinutes = route.focusMinutes,
+                    flightNumber = route.flightNumber,
+                    recordNumber = route.recordNumber,
                     onBack = { navController.popBackStack() },
                     onFinish = { elapsed, abandoned ->
                         navController.navigate(

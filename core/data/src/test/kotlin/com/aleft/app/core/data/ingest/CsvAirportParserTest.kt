@@ -1,4 +1,4 @@
-package com.aleft.app.core.data.import
+package com.aleft.app.core.data.ingest
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

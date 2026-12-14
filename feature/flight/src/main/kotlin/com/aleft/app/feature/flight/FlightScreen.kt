@@ -2,6 +2,7 @@ package com.aleft.app.feature.flight
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,8 @@ import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,43 +43,51 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aleft.app.core.common.flight.FlightPhase
 import com.aleft.app.core.common.model.Airport
-import com.aleft.app.core.common.model.FlightState
 import com.aleft.app.core.common.util.bearingDeg
 import com.aleft.app.core.common.util.greatCirclePoint
-import com.aleft.app.core.common.util.haversineKm
 import com.aleft.app.core.designsystem.components.ALeftTopBar
 import com.aleft.app.core.designsystem.components.AirportCode
 import com.aleft.app.core.map.MapController
 import com.aleft.app.core.map.MapLibreView
 import com.aleft.app.core.map.MapStyle
+import kotlinx.coroutines.delay
 
 @Composable
 fun FlightScreen(
     departure: Airport,
     arrival: Airport,
     focusMinutes: Int,
+    flightNumber: String,
+    recordNumber: String,
     onBack: () -> Unit,
     onFinish: (Long, Boolean) -> Unit,
     viewModel: FlightViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val elapsed by viewModel.elapsedSeconds.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val now by viewModel.now.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.ensureStarted(departure, arrival, focusMinutes, flightNumber, recordNumber)
+    }
+
+    val phase = session?.phase ?: FlightPhase.IDLE
+    val elapsed = session?.elapsedMillis(now) ?: 0L
+    val remaining = session?.remainingMillis(now) ?: 0L
+    val progress = session?.progress(now) ?: 0.0
+    val flownKm = session?.flownDistanceKm(now) ?: 0.0
+    val remainingKm = session?.remainingDistanceKm(now) ?: 0.0
 
     val context = LocalContext.current
     val controller = remember { MapController(context) }
     var mapStyle by remember { mutableStateOf(MapStyle.DARK) }
     var follow by remember { mutableStateOf(true) }
 
-    val airports = viewModel.airports
-    val totalSeconds = focusMinutes * 60
-    val progress = if (totalSeconds > 0) (elapsed.toDouble() / totalSeconds).coerceIn(0.0, 1.0) else 0.0
     val aircraft = greatCirclePoint(departure.lat, departure.lng, arrival.lat, arrival.lng, progress)
     val bearing = bearingDeg(departure.lat, departure.lng, arrival.lat, arrival.lng)
-    val distanceKm = haversineKm(departure.lat, departure.lng, arrival.lat, arrival.lng)
 
     LaunchedEffect(mapStyle) { controller.setTheme(mapStyle) }
-    LaunchedEffect(airports) { controller.setAirports(airports) }
     LaunchedEffect(departure, arrival) {
         controller.setDeparture(departure)
         controller.setDestination(arrival)
@@ -85,9 +96,16 @@ fun FlightScreen(
         controller.setAircraft(aircraft.first, aircraft.second, bearing)
         controller.setFollow(follow)
     }
+    // 起飞后自动进入飞行
+    LaunchedEffect(phase) {
+        if (phase == FlightPhase.TAKEOFF) {
+            delay(2_000)
+            viewModel.fly()
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
-        ALeftTopBar(title = "飞行中", onBack = onBack)
+        ALeftTopBar(title = "飞行", onBack = onBack)
 
         Row(
             Modifier
@@ -100,9 +118,14 @@ fun FlightScreen(
             AirportCode(arrival.code, fontSize = 20.sp)
             Spacer(Modifier.weight(1f))
             Text(
-                text = state.label(),
+                text = phase.label(),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (state == FlightState.Paused) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
+                color = when (phase) {
+                    FlightPhase.PAUSED -> MaterialTheme.colorScheme.tertiary
+                    FlightPhase.CANCELLED -> MaterialTheme.colorScheme.error
+                    FlightPhase.COMPLETED, FlightPhase.FLYING -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
 
@@ -112,6 +135,7 @@ fun FlightScreen(
                 .fillMaxWidth(),
         ) {
             MapLibreView(controller = controller, modifier = Modifier.fillMaxSize())
+
             Column(
                 Modifier
                     .align(Alignment.TopEnd)
@@ -126,9 +150,14 @@ fun FlightScreen(
                 MapControlButton(
                     if (mapStyle == MapStyle.DARK) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                     "地图主题",
-                ) {
-                    mapStyle = if (mapStyle == MapStyle.DARK) MapStyle.LIGHT else MapStyle.DARK
-                }
+                ) { mapStyle = if (mapStyle == MapStyle.DARK) MapStyle.LIGHT else MapStyle.DARK }
+            }
+
+            if (phase == FlightPhase.TAKEOFF) {
+                PhaseOverlay("正在起飞…")
+            }
+            if (phase == FlightPhase.LANDING) {
+                PhaseOverlay("正在降落…")
             }
         }
 
@@ -138,15 +167,22 @@ fun FlightScreen(
                 .padding(16.dp),
         ) {
             Text(
-                text = formatDuration(elapsed),
+                text = formatMillis(elapsed),
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = "计划 $focusMinutes 分钟 · 航程 %.0f km".format(distanceKm),
+                text = "已飞 ${formatMillis(elapsed)} · 剩余 ${formatMillis(remaining)} · 进度 ${(progress * 100).toInt()}%",
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = "已飞 %.0f km · 剩余 %.0f km".format(flownKm, remainingKm),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -154,49 +190,66 @@ fun FlightScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            val canControl = state == FlightState.Cruising || state == FlightState.Paused
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                when (state) {
-                    FlightState.Cruising -> Button(onClick = viewModel::pause, Modifier.weight(1f)) { Text("暂停") }
-                    FlightState.Paused -> Button(onClick = viewModel::resume, Modifier.weight(1f)) { Text("恢复") }
-                    else -> {}
+            when (phase) {
+                FlightPhase.IDLE -> {
+                    Text("准备中…", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
-                Button(
-                    onClick = viewModel::land,
-                    enabled = canControl,
-                    modifier = Modifier.weight(1f),
-                ) { Text("降落") }
-            }
-
-            if (state == FlightState.Landing) {
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = viewModel::complete, Modifier.fillMaxWidth()) { Text("完成降落") }
-            }
-
-            if (state == FlightState.Cruising || state == FlightState.Paused) {
-                Spacer(Modifier.height(4.dp))
-                TextButton(onClick = viewModel::abandon, Modifier.fillMaxWidth()) {
-                    Text("放弃本次飞行", color = MaterialTheme.colorScheme.error)
+                FlightPhase.BOARDING -> {
+                    Button(onClick = viewModel::takeoff, modifier = Modifier.fillMaxWidth()) { Text("开始起飞") }
+                }
+                FlightPhase.TAKEOFF -> {
+                    Text("起飞中，请稍候…", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+                FlightPhase.FLYING, FlightPhase.PAUSED -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        when (phase) {
+                            FlightPhase.FLYING -> Button(onClick = viewModel::pause, Modifier.weight(1f)) { Text("暂停") }
+                            FlightPhase.PAUSED -> Button(onClick = viewModel::resume, Modifier.weight(1f)) { Text("恢复") }
+                            else -> {}
+                        }
+                        Button(onClick = viewModel::land, modifier = Modifier.weight(1f)) { Text("降落") }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(onClick = viewModel::cancel, Modifier.fillMaxWidth()) {
+                        Text("取消飞行", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                FlightPhase.LANDING -> {
+                    Button(onClick = viewModel::complete, modifier = Modifier.fillMaxWidth()) { Text("完成降落") }
+                }
+                FlightPhase.COMPLETED, FlightPhase.CANCELLED -> {
+                    Text(
+                        text = if (phase == FlightPhase.COMPLETED) "✓ 本次飞行已完成" else "本次飞行已取消",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (phase == FlightPhase.COMPLETED) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { onFinish(elapsed, phase == FlightPhase.CANCELLED) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("查看结果") }
                 }
             }
+        }
+    }
+}
 
-            if (state == FlightState.Completed || state == FlightState.Abandoned) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = if (state == FlightState.Completed) "✓ 本次飞行已完成" else "本次飞行已放弃",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (state == FlightState.Completed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { onFinish(elapsed, state == FlightState.Abandoned) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("查看结果")
-                }
-            }
+@Composable
+private fun BoxScope.PhaseOverlay(text: String) {
+    Card(
+        Modifier
+            .align(Alignment.Center)
+            .padding(24.dp),
+    ) {
+        Column(
+            Modifier.padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator()
+            Spacer(Modifier.height(12.dp))
+            Text(text, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -217,21 +270,21 @@ private fun MapControlButton(
     }
 }
 
-private fun FlightState.label(): String = when (this) {
-    FlightState.Idle -> "待机"
-    FlightState.Planning -> "规划中"
-    FlightState.Boarding -> "登机中"
-    FlightState.Takeoff -> "起飞中"
-    FlightState.Cruising -> "巡航中"
-    FlightState.Paused -> "已暂停"
-    FlightState.Landing -> "降落中"
-    FlightState.Completed -> "已完成"
-    FlightState.Abandoned -> "已放弃"
+private fun FlightPhase.label(): String = when (this) {
+    FlightPhase.IDLE -> "待机"
+    FlightPhase.BOARDING -> "登机中"
+    FlightPhase.TAKEOFF -> "起飞中"
+    FlightPhase.FLYING -> "飞行中"
+    FlightPhase.PAUSED -> "已暂停"
+    FlightPhase.LANDING -> "降落中"
+    FlightPhase.COMPLETED -> "已完成"
+    FlightPhase.CANCELLED -> "已取消"
 }
 
-private fun formatDuration(totalSeconds: Long): String {
-    val h = totalSeconds / 3600
-    val m = (totalSeconds % 3600) / 60
-    val s = totalSeconds % 60
-    return "%02d:%02d:%02d".format(h, m, s)
+private fun formatMillis(ms: Long): String {
+    val total = ms / 1000
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = total % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
 }

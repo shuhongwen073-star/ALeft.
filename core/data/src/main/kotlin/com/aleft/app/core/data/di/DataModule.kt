@@ -1,11 +1,15 @@
 package com.aleft.app.core.data.di
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.room.Room
+import com.aleft.app.core.common.flight.FlightEngine
+import com.aleft.app.core.common.flight.FlightSessionStore
 import com.aleft.app.core.data.dao.AirportDao
 import com.aleft.app.core.data.dao.BoardingPassDao
 import com.aleft.app.core.data.dao.DataMetaDao
 import com.aleft.app.core.data.dao.FlightRecordDao
+import com.aleft.app.core.data.dao.FlightSessionDao
 import com.aleft.app.core.data.db.ALeftDatabase
 import com.aleft.app.core.data.repository.AirportRepository
 import com.aleft.app.core.data.repository.AirportRepositoryImpl
@@ -15,6 +19,7 @@ import com.aleft.app.core.data.repository.CatalogRepository
 import com.aleft.app.core.data.repository.FakeCatalogRepository
 import com.aleft.app.core.data.repository.FlightRepository
 import com.aleft.app.core.data.repository.FlightRepositoryImpl
+import com.aleft.app.core.data.repository.RoomFlightSessionStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -59,6 +64,19 @@ object DataModule {
     @Singleton
     fun provideBoardingPassRepository(dao: BoardingPassDao): BoardingPassRepository =
         BoardingPassRepositoryImpl(dao)
+
+    @Provides
+    fun provideFlightSessionDao(db: ALeftDatabase): FlightSessionDao = db.flightSessionDao()
+
+    @Provides
+    @Singleton
+    fun provideFlightSessionStore(dao: FlightSessionDao): FlightSessionStore =
+        RoomFlightSessionStore(dao)
+
+    @Provides
+    @Singleton
+    fun provideFlightEngine(store: FlightSessionStore): FlightEngine =
+        FlightEngine(store, monotonicMillis = { SystemClock.elapsedRealtime() })
 
     @Provides
     @Singleton

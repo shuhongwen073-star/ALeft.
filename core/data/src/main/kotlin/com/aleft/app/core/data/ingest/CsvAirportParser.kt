@@ -1,4 +1,4 @@
-package com.aleft.app.core.data.import
+package com.aleft.app.core.data.ingest
 
 import com.aleft.app.core.data.db.AirportEntity
 import java.io.Reader

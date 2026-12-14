@@ -1,4 +1,4 @@
-package com.aleft.app.core.data.import
+package com.aleft.app.core.data.ingest
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext

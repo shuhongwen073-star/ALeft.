@@ -1,4 +1,4 @@
-package com.aleft.app.core.data.import
+package com.aleft.app.core.data.ingest
 
 import com.aleft.app.core.data.dao.AirportDao
 import com.aleft.app.core.data.dao.DataMetaDao

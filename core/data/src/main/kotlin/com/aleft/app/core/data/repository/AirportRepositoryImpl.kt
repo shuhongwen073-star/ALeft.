@@ -4,7 +4,7 @@ import com.aleft.app.core.data.dao.AirportDao
 import com.aleft.app.core.data.dao.DataMetaDao
 import com.aleft.app.core.data.db.AirportEntity
 import com.aleft.app.core.data.db.DataMetaEntity
-import com.aleft.app.core.data.import.AirportImporter
+import com.aleft.app.core.data.ingest.AirportImporter
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton

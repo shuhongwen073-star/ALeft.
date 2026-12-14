@@ -1,4 +1,4 @@
-package com.aleft.app.core.data.import
+package com.aleft.app.core.data.ingest
 
 /**
  * OurAirports 数据来源与许可说明（PRD §3.3「记录数据来源 / 许可」）。

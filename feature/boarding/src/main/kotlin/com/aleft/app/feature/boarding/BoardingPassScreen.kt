@@ -63,7 +63,7 @@ fun BoardingPassScreen(
     departure: Airport,
     arrival: Airport,
     focusMinutes: Int,
-    onBoard: (Airport, Airport, Int) -> Unit,
+    onBoard: (Airport, Airport, Int, String, String) -> Unit,
     onBack: () -> Unit,
     viewModel: BoardingPassViewModel = hiltViewModel(),
 ) {
@@ -116,7 +116,7 @@ fun BoardingPassScreen(
 
         Column(Modifier.padding(16.dp)) {
             Button(
-                onClick = { onBoard(departure, arrival, focusMinutes) },
+                onClick = { onBoard(departure, arrival, focusMinutes, pass.flightNumber, pass.recordNumber) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("开始登机 ✈")

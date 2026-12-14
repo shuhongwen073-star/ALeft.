@@ -34,7 +34,13 @@ data class RoutePlanningRoute(val departure: Airport, val arrival: Airport)
 data class BoardingPassRoute(val departure: Airport, val arrival: Airport, val focusMinutes: Int)
 
 @Serializable
-data class FlightRoute(val departure: Airport, val arrival: Airport, val focusMinutes: Int)
+data class FlightRoute(
+    val departure: Airport,
+    val arrival: Airport,
+    val focusMinutes: Int,
+    val flightNumber: String,
+    val recordNumber: String,
+)
 
 @Serializable
 data class LandingResultRoute(
