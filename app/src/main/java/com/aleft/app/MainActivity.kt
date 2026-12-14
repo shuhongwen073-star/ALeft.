@@ -21,6 +21,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var settingsDataStore: SettingsDataStore
 
+    @Inject
+    lateinit var focusAssistCoordinator: FocusAssistCoordinator
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -31,5 +34,15 @@ class MainActivity : ComponentActivity() {
                 ALeftNavHost()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        focusAssistCoordinator.onAppForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        focusAssistCoordinator.onAppBackground()
     }
 }

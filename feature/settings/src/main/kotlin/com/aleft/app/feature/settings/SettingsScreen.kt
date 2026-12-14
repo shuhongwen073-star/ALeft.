@@ -36,6 +36,7 @@ import com.aleft.app.core.common.settings.ThemeMode
 fun SettingsScreen(
     onAudio: () -> Unit,
     onAchievements: () -> Unit,
+    onAllowlist: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -73,6 +74,7 @@ fun SettingsScreen(
         Spacer(Modifier.height(12.dp))
         SectionCard("专注辅助") {
             ToggleRow("专注提醒", settings.focusReminderEnabled) { viewModel.setFocusReminderEnabled(it) }
+            EntryRow("允许名单", onAllowlist)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("专注中断记录", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Text("$interruptionCount 次", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

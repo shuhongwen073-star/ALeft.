@@ -29,6 +29,7 @@ import com.aleft.app.feature.flights.FlightsScreen
 import com.aleft.app.feature.home.HomeScreen
 import com.aleft.app.feature.plan.AirportSelectionScreen
 import com.aleft.app.feature.plan.RoutePlanningScreen
+import com.aleft.app.feature.settings.AllowlistScreen
 import com.aleft.app.feature.settings.SettingsScreen
 import com.aleft.app.feature.stats.StatsScreen
 
@@ -125,6 +126,7 @@ fun ALeftNavHost() {
                 SettingsScreen(
                     onAudio = { navController.navigate(AudioRoute) },
                     onAchievements = { navController.navigate(AchievementsRoute) },
+                    onAllowlist = { navController.navigate(AllowlistRoute) },
                 )
             }
             composable<HistoryRoute> {
@@ -135,6 +137,9 @@ fun ALeftNavHost() {
             }
             composable<AudioRoute> {
                 AudioScreen(onBack = { navController.popBackStack() })
+            }
+            composable<AllowlistRoute> {
+                AllowlistScreen(onBack = { navController.popBackStack() })
             }
             composable<AirportSelectionRoute> {
                 AirportSelectionScreen(

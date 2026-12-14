@@ -25,6 +25,9 @@ object AchievementsRoute
 object AudioRoute
 
 @Serializable
+object AllowlistRoute
+
+@Serializable
 object AirportSelectionRoute
 
 @Serializable
