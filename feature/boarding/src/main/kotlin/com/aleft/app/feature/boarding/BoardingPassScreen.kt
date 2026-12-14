@@ -92,12 +92,13 @@ fun BoardingPassScreen(
         ALeftTopBar(title = "登机牌", onBack = onBack)
         SnackbarHost(snackbarHostState, Modifier.padding(horizontal = 16.dp))
 
-        Box(
+        Column(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            contentAlignment = Alignment.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             AnimatedVisibility(visible = !checkedIn, exit = fadeOut()) {
                 CheckInLoading()
