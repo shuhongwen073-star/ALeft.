@@ -147,7 +147,7 @@ fun ALeftNavHost() {
                     onNext = { dep, arr -> navController.navigate(RoutePlanningRoute(dep, arr)) },
                 )
             }
-            composable<RoutePlanningRoute> { entry ->
+            composable<RoutePlanningRoute>(typeMap = airportTypeMap) { entry ->
                 val route = entry.toRoute<RoutePlanningRoute>()
                 RoutePlanningScreen(
                     departure = route.departure,
@@ -156,7 +156,7 @@ fun ALeftNavHost() {
                     onNext = { dep, arr, focus -> navController.navigate(BoardingPassRoute(dep, arr, focus)) },
                 )
             }
-            composable<BoardingPassRoute> { entry ->
+            composable<BoardingPassRoute>(typeMap = airportTypeMap) { entry ->
                 val route = entry.toRoute<BoardingPassRoute>()
                 BoardingPassScreen(
                     departure = route.departure,
@@ -166,7 +166,7 @@ fun ALeftNavHost() {
                     onBoard = { dep, arr, focus, fn, rn -> navController.navigate(FlightRoute(dep, arr, focus, fn, rn)) },
                 )
             }
-            composable<FlightRoute> { entry ->
+            composable<FlightRoute>(typeMap = airportTypeMap) { entry ->
                 val route = entry.toRoute<FlightRoute>()
                 FlightScreen(
                     departure = route.departure,
@@ -182,7 +182,7 @@ fun ALeftNavHost() {
                     },
                 )
             }
-            composable<LandingResultRoute> { entry ->
+            composable<LandingResultRoute>(typeMap = airportTypeMap) { entry ->
                 val route = entry.toRoute<LandingResultRoute>()
                 LandingResultScreen(
                     departure = route.departure,
