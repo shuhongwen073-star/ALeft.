@@ -35,10 +35,10 @@ object AchievementEngine {
 
     fun evaluate(
         records: List<FlightRecordEntity>,
-        continentOf: (String) -> String?,
         zone: ZoneId = ZoneId.systemDefault(),
+        continentOf: (String) -> String?,
     ): List<AchievementState> {
-        val stats = computeStats(records, continentOf, zone)
+        val stats = computeStats(records, zone, continentOf)
         return DEFINITIONS.map { def ->
             val raw = def.progress(stats)
             AchievementState(
@@ -55,8 +55,8 @@ object AchievementEngine {
 
     fun computeStats(
         records: List<FlightRecordEntity>,
-        continentOf: (String) -> String?,
         zone: ZoneId = ZoneId.systemDefault(),
+        continentOf: (String) -> String?,
     ): FlightStats {
         val completed = records.filter { it.status == "已完成" }
         val dates = completed.map { Instant.ofEpochMilli(it.startTime).atZone(zone).toLocalDate() }
