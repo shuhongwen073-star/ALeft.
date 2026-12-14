@@ -16,8 +16,6 @@ import com.aleft.app.core.data.repository.AirportRepository
 import com.aleft.app.core.data.repository.AirportRepositoryImpl
 import com.aleft.app.core.data.repository.BoardingPassRepository
 import com.aleft.app.core.data.repository.BoardingPassRepositoryImpl
-import com.aleft.app.core.data.repository.CatalogRepository
-import com.aleft.app.core.data.repository.FakeCatalogRepository
 import com.aleft.app.core.data.repository.FlightRepository
 import com.aleft.app.core.data.repository.FlightRepositoryImpl
 import com.aleft.app.core.data.repository.RoomFlightSessionStore
@@ -106,8 +104,4 @@ object DataModule {
         flightDao: FlightRecordDao,
         airportDao: AirportDao,
     ): AchievementRepository = AchievementRepositoryImpl(flightDao, airportDao)
-
-    @Provides
-    @Singleton
-    fun provideCatalogRepository(): CatalogRepository = FakeCatalogRepository()
 }

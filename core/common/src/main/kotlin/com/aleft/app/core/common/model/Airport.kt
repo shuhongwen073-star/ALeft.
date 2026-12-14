@@ -3,8 +3,7 @@ package com.aleft.app.core.common.model
 import kotlinx.serialization.Serializable
 
 /**
- * 机场领域模型（PRD §3.3）。
- * 注意：本任务使用临时数据填充；正式实现由 CatalogRepository 替换为 Room/网络数据源。
+ * 机场领域模型（PRD §3.3）。由 Room 机场数据（AirportEntity）映射而来。
  */
 @Serializable
 data class Airport(
