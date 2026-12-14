@@ -32,6 +32,12 @@ import com.aleft.app.feature.plan.RoutePlanningScreen
 import com.aleft.app.feature.settings.AllowlistScreen
 import com.aleft.app.feature.settings.SettingsScreen
 import com.aleft.app.feature.stats.StatsScreen
+import com.aleft.app.core.common.model.Airport
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+private val routeJson = Json { ignoreUnknownKeys = true }
 
 @Composable
 fun ALeftNavHost() {
@@ -144,33 +150,33 @@ fun ALeftNavHost() {
             composable<AirportSelectionRoute> {
                 AirportSelectionScreen(
                     onBack = { navController.popBackStack() },
-                    onNext = { dep, arr -> navController.navigate(RoutePlanningRoute(dep, arr)) },
+                    onNext = { dep, arr -> navController.navigate(RoutePlanningRoute(routeJson.encodeToString(dep), routeJson.encodeToString(arr))) },
                 )
             }
-            composable<RoutePlanningRoute>(typeMap = airportTypeMap) { entry ->
+            composable<RoutePlanningRoute> { entry ->
                 val route = entry.toRoute<RoutePlanningRoute>()
                 RoutePlanningScreen(
-                    departure = route.departure,
-                    arrival = route.arrival,
+                    departure = routeJson.decodeFromString(route.departure),
+                    arrival = routeJson.decodeFromString(route.arrival),
                     onBack = { navController.popBackStack() },
-                    onNext = { dep, arr, focus -> navController.navigate(BoardingPassRoute(dep, arr, focus)) },
+                    onNext = { dep, arr, focus -> navController.navigate(BoardingPassRoute(routeJson.encodeToString(dep), routeJson.encodeToString(arr), focus)) },
                 )
             }
-            composable<BoardingPassRoute>(typeMap = airportTypeMap) { entry ->
+            composable<BoardingPassRoute> { entry ->
                 val route = entry.toRoute<BoardingPassRoute>()
                 BoardingPassScreen(
-                    departure = route.departure,
-                    arrival = route.arrival,
+                    departure = routeJson.decodeFromString(route.departure),
+                    arrival = routeJson.decodeFromString(route.arrival),
                     focusMinutes = route.focusMinutes,
                     onBack = { navController.popBackStack() },
-                    onBoard = { dep, arr, focus, fn, rn -> navController.navigate(FlightRoute(dep, arr, focus, fn, rn)) },
+                    onBoard = { dep, arr, focus, fn, rn -> navController.navigate(FlightRoute(routeJson.encodeToString(dep), routeJson.encodeToString(arr), focus, fn, rn)) },
                 )
             }
-            composable<FlightRoute>(typeMap = airportTypeMap) { entry ->
+            composable<FlightRoute> { entry ->
                 val route = entry.toRoute<FlightRoute>()
                 FlightScreen(
-                    departure = route.departure,
-                    arrival = route.arrival,
+                    departure = routeJson.decodeFromString(route.departure),
+                    arrival = routeJson.decodeFromString(route.arrival),
                     focusMinutes = route.focusMinutes,
                     flightNumber = route.flightNumber,
                     recordNumber = route.recordNumber,
@@ -182,11 +188,11 @@ fun ALeftNavHost() {
                     },
                 )
             }
-            composable<LandingResultRoute>(typeMap = airportTypeMap) { entry ->
+            composable<LandingResultRoute> { entry ->
                 val route = entry.toRoute<LandingResultRoute>()
                 LandingResultScreen(
-                    departure = route.departure,
-                    arrival = route.arrival,
+                    departure = routeJson.decodeFromString(route.departure),
+                    arrival = routeJson.decodeFromString(route.arrival),
                     focusMinutes = route.focusMinutes,
                     elapsedSeconds = route.elapsedSeconds,
                     abandoned = route.abandoned,

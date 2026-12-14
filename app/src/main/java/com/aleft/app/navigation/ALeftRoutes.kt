@@ -1,6 +1,5 @@
 package com.aleft.app.navigation
 
-import com.aleft.app.core.common.model.Airport
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -30,16 +29,17 @@ object AllowlistRoute
 @Serializable
 object AirportSelectionRoute
 
+/** departure / arrival 为机场的 JSON 文本（避免自定义类型 NavType 问题）。 */
 @Serializable
-data class RoutePlanningRoute(val departure: Airport, val arrival: Airport)
+data class RoutePlanningRoute(val departure: String, val arrival: String)
 
 @Serializable
-data class BoardingPassRoute(val departure: Airport, val arrival: Airport, val focusMinutes: Int)
+data class BoardingPassRoute(val departure: String, val arrival: String, val focusMinutes: Int)
 
 @Serializable
 data class FlightRoute(
-    val departure: Airport,
-    val arrival: Airport,
+    val departure: String,
+    val arrival: String,
     val focusMinutes: Int,
     val flightNumber: String,
     val recordNumber: String,
@@ -47,8 +47,8 @@ data class FlightRoute(
 
 @Serializable
 data class LandingResultRoute(
-    val departure: Airport,
-    val arrival: Airport,
+    val departure: String,
+    val arrival: String,
     val focusMinutes: Int,
     val elapsedSeconds: Long,
     val abandoned: Boolean,
