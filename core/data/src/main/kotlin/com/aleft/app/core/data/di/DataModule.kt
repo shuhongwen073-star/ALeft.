@@ -1,0 +1,55 @@
+package com.aleft.app.core.data.di
+
+import android.content.Context
+import androidx.room.Room
+import com.aleft.app.core.data.dao.AirportDao
+import com.aleft.app.core.data.dao.DataMetaDao
+import com.aleft.app.core.data.dao.FlightRecordDao
+import com.aleft.app.core.data.db.ALeftDatabase
+import com.aleft.app.core.data.repository.AirportRepository
+import com.aleft.app.core.data.repository.AirportRepositoryImpl
+import com.aleft.app.core.data.repository.CatalogRepository
+import com.aleft.app.core.data.repository.FakeCatalogRepository
+import com.aleft.app.core.data.repository.FlightRepository
+import com.aleft.app.core.data.repository.FlightRepositoryImpl
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): ALeftDatabase =
+        Room.databaseBuilder(context, ALeftDatabase::class.java, "aleft.db").build()
+
+    @Provides
+    fun provideFlightRecordDao(db: ALeftDatabase): FlightRecordDao = db.flightRecordDao()
+
+    @Provides
+    @Singleton
+    fun provideFlightRepository(dao: FlightRecordDao): FlightRepository =
+        FlightRepositoryImpl(dao)
+
+    @Provides
+    fun provideAirportDao(db: ALeftDatabase): AirportDao = db.airportDao()
+
+    @Provides
+    fun provideDataMetaDao(db: ALeftDatabase): DataMetaDao = db.dataMetaDao()
+
+    @Provides
+    @Singleton
+    fun provideAirportRepository(
+        airportDao: AirportDao,
+        dataMetaDao: DataMetaDao,
+    ): AirportRepository = AirportRepositoryImpl(airportDao, dataMetaDao)
+
+    @Provides
+    @Singleton
+    fun provideCatalogRepository(): CatalogRepository = FakeCatalogRepository()
+}
