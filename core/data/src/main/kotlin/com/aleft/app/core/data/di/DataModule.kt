@@ -20,6 +20,12 @@ import com.aleft.app.core.data.repository.FakeCatalogRepository
 import com.aleft.app.core.data.repository.FlightRepository
 import com.aleft.app.core.data.repository.FlightRepositoryImpl
 import com.aleft.app.core.data.repository.RoomFlightSessionStore
+import com.aleft.app.core.data.repository.StatisticsRepository
+import com.aleft.app.core.data.repository.StatisticsRepositoryImpl
+import com.aleft.app.core.data.repository.CollectionRepository
+import com.aleft.app.core.data.repository.CollectionRepositoryImpl
+import com.aleft.app.core.data.repository.AchievementRepository
+import com.aleft.app.core.data.repository.AchievementRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -77,6 +83,25 @@ object DataModule {
     @Singleton
     fun provideFlightEngine(store: FlightSessionStore): FlightEngine =
         FlightEngine(store, monotonicMillis = { SystemClock.elapsedRealtime() })
+
+    @Provides
+    @Singleton
+    fun provideStatisticsRepository(dao: FlightRecordDao): StatisticsRepository =
+        StatisticsRepositoryImpl(dao)
+
+    @Provides
+    @Singleton
+    fun provideCollectionRepository(
+        flightDao: FlightRecordDao,
+        airportDao: AirportDao,
+    ): CollectionRepository = CollectionRepositoryImpl(flightDao, airportDao)
+
+    @Provides
+    @Singleton
+    fun provideAchievementRepository(
+        flightDao: FlightRecordDao,
+        airportDao: AirportDao,
+    ): AchievementRepository = AchievementRepositoryImpl(flightDao, airportDao)
 
     @Provides
     @Singleton

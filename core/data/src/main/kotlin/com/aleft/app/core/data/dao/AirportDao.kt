@@ -7,10 +7,6 @@ import androidx.room.Query
 import com.aleft.app.core.data.db.AirportEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * 机场 DAO（PRD §3.3/3.4/3.12/3.13/3.14）。
- * 列名与 AirportEntity 字段（驼峰）一致。
- */
 @Dao
 interface AirportDao {
 
@@ -22,6 +18,9 @@ interface AirportDao {
 
     @Query("SELECT * FROM airports WHERE icaoCode = :icao LIMIT 1")
     suspend fun byIcao(icao: String): AirportEntity?
+
+    @Query("SELECT * FROM airports ORDER BY name")
+    suspend fun all(): List<AirportEntity>
 
     @Query(
         """
@@ -49,11 +48,20 @@ interface AirportDao {
     @Query("SELECT * FROM airports WHERE isFavorite = 1 ORDER BY name")
     fun observeFavorites(): Flow<List<AirportEntity>>
 
+    @Query("SELECT iataCode FROM airports WHERE isFavorite = 1")
+    suspend fun favoriteCodes(): List<String>
+
     @Query("SELECT * FROM airports WHERE visitedAt IS NOT NULL ORDER BY visitedAt DESC")
     fun observeVisited(): Flow<List<AirportEntity>>
 
     @Query("UPDATE airports SET isFavorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean)
+
+    @Query("UPDATE airports SET isFavorite = :favorite WHERE iataCode = :iata")
+    suspend fun setFavoriteByIata(iata: String, favorite: Boolean)
+
+    @Query("UPDATE airports SET isFavorite = 0")
+    suspend fun clearFavorites()
 
     @Query("UPDATE airports SET visitedAt = :visitedAt WHERE id = :id")
     suspend fun setVisitedAt(id: Long, visitedAt: Long?)
