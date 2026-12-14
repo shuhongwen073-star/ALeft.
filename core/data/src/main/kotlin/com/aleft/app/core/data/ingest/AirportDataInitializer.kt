@@ -12,8 +12,12 @@ class AirportDataInitializer @Inject constructor(
     private val dataSource: AssetAirportDataSource,
 ) {
     suspend fun ensureImported() {
-        if (importer.needsUpdate()) {
-            dataSource.open().bufferedReader().use { reader -> importer.import(reader) }
+        try {
+            if (importer.needsUpdate()) {
+                dataSource.open().bufferedReader().use { reader -> importer.import(reader) }
+            }
+        } catch (_: Exception) {
+            // 机场数据导入失败不阻塞应用启动
         }
     }
 }

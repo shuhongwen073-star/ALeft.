@@ -39,7 +39,9 @@ object DataModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): ALeftDatabase =
-        Room.databaseBuilder(context, ALeftDatabase::class.java, "aleft.db").build()
+        Room.databaseBuilder(context, ALeftDatabase::class.java, "aleft.db")
+            .fallbackToDestructiveMigration()
+            .build()
 
     @Provides
     fun provideFlightRecordDao(db: ALeftDatabase): FlightRecordDao = db.flightRecordDao()
