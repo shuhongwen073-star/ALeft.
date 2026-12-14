@@ -10,6 +10,7 @@ import com.aleft.app.core.data.dao.BoardingPassDao
 import com.aleft.app.core.data.dao.DataMetaDao
 import com.aleft.app.core.data.dao.FlightRecordDao
 import com.aleft.app.core.data.dao.FlightSessionDao
+import com.aleft.app.core.data.dao.InterruptionDao
 import com.aleft.app.core.data.db.ALeftDatabase
 import com.aleft.app.core.data.repository.AirportRepository
 import com.aleft.app.core.data.repository.AirportRepositoryImpl
@@ -73,6 +74,9 @@ object DataModule {
 
     @Provides
     fun provideFlightSessionDao(db: ALeftDatabase): FlightSessionDao = db.flightSessionDao()
+
+    @Provides
+    fun provideInterruptionDao(db: ALeftDatabase): InterruptionDao = db.interruptionDao()
 
     @Provides
     @Singleton

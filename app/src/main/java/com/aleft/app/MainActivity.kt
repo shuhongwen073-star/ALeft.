@@ -4,8 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aleft.app.core.common.settings.AppSettings
+import com.aleft.app.core.common.settings.resolveDarkTheme
 import com.aleft.app.core.data.datastore.SettingsDataStore
 import com.aleft.app.core.designsystem.theme.ALeftTheme
 import com.aleft.app.navigation.ALeftNavHost
@@ -22,8 +25,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val darkTheme by settingsDataStore.darkTheme
-                .collectAsStateWithLifecycle(initialValue = true)
+            val settings by settingsDataStore.settings.collectAsStateWithLifecycle(AppSettings())
+            val darkTheme = resolveDarkTheme(settings.themeMode, isSystemInDarkTheme())
             ALeftTheme(darkTheme = darkTheme) {
                 ALeftNavHost()
             }
