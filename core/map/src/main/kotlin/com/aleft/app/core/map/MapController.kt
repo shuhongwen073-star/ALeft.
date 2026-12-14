@@ -23,7 +23,7 @@ class MapController(private val context: Context) {
 
     private var map: MapLibreMap? = null
     private var style: Style? = null
-    private var currentStyle: MapStyle = MapStyle.DARK
+    private var currentStyle: MapStyle = MapStyle.LIGHT
 
     private var airports: List<Airport> = emptyList()
     private var departure: Airport? = null

@@ -49,9 +49,9 @@ private const val DARK_STYLE_JSON = """
       "type": "raster",
       "source": "basemap",
       "paint": {
-        "raster-brightness-max": 0.4,
-        "raster-contrast": 0.3,
-        "raster-saturation": -1
+        "raster-brightness-max": 0.7,
+        "raster-contrast": 0.1,
+        "raster-saturation": -0.4
       }
     }
   ]

@@ -81,7 +81,7 @@ fun FlightScreen(
 
     val context = LocalContext.current
     val controller = remember { MapController(context) }
-    var mapStyle by remember { mutableStateOf(MapStyle.DARK) }
+    var mapStyle by remember { mutableStateOf(MapStyle.LIGHT) }
     var follow by remember { mutableStateOf(true) }
 
     val aircraft = greatCirclePoint(departure.lat, departure.lng, arrival.lat, arrival.lng, progress)
