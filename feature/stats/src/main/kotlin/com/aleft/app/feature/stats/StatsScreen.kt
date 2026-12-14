@@ -14,9 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aleft.app.core.designsystem.components.StatCard
 
 @Composable
@@ -25,7 +27,7 @@ fun StatsScreen(
     onHistory: () -> Unit,
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
-    val s = viewModel.summary
+    val s by viewModel.summary.collectAsStateWithLifecycle()
 
     Column(
         Modifier
