@@ -3,11 +3,14 @@ package com.aleft.app.core.data.di
 import android.content.Context
 import androidx.room.Room
 import com.aleft.app.core.data.dao.AirportDao
+import com.aleft.app.core.data.dao.BoardingPassDao
 import com.aleft.app.core.data.dao.DataMetaDao
 import com.aleft.app.core.data.dao.FlightRecordDao
 import com.aleft.app.core.data.db.ALeftDatabase
 import com.aleft.app.core.data.repository.AirportRepository
 import com.aleft.app.core.data.repository.AirportRepositoryImpl
+import com.aleft.app.core.data.repository.BoardingPassRepository
+import com.aleft.app.core.data.repository.BoardingPassRepositoryImpl
 import com.aleft.app.core.data.repository.CatalogRepository
 import com.aleft.app.core.data.repository.FakeCatalogRepository
 import com.aleft.app.core.data.repository.FlightRepository
@@ -48,6 +51,14 @@ object DataModule {
         airportDao: AirportDao,
         dataMetaDao: DataMetaDao,
     ): AirportRepository = AirportRepositoryImpl(airportDao, dataMetaDao)
+
+    @Provides
+    fun provideBoardingPassDao(db: ALeftDatabase): BoardingPassDao = db.boardingPassDao()
+
+    @Provides
+    @Singleton
+    fun provideBoardingPassRepository(dao: BoardingPassDao): BoardingPassRepository =
+        BoardingPassRepositoryImpl(dao)
 
     @Provides
     @Singleton
