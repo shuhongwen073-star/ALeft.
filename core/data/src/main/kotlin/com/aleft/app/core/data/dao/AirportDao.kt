@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * 机场 DAO（PRD §3.3/3.4/3.12/3.13/3.14）。
+ * 列名与 AirportEntity 字段（驼峰）一致。
  */
 @Dao
 interface AirportDao {
@@ -16,26 +17,22 @@ interface AirportDao {
     @Query("SELECT * FROM airports WHERE id = :id LIMIT 1")
     suspend fun byId(id: Long): AirportEntity?
 
-    @Query("SELECT * FROM airports WHERE iata_code = :iata LIMIT 1")
+    @Query("SELECT * FROM airports WHERE iataCode = :iata LIMIT 1")
     suspend fun byIata(iata: String): AirportEntity?
 
-    @Query("SELECT * FROM airports WHERE icao_code = :icao LIMIT 1")
+    @Query("SELECT * FROM airports WHERE icaoCode = :icao LIMIT 1")
     suspend fun byIcao(icao: String): AirportEntity?
 
-    /**
-     * 关键词搜索：IATA/ICAO 代码优先，其次名称/城市模糊匹配。
-     * SQLite LIKE 对 ASCII 不区分大小写。
-     */
     @Query(
         """
         SELECT * FROM airports
         WHERE name LIKE '%' || :query || '%'
-           OR iata_code LIKE '%' || :query || '%'
-           OR icao_code LIKE '%' || :query || '%'
+           OR iataCode LIKE '%' || :query || '%'
+           OR icaoCode LIKE '%' || :query || '%'
            OR municipality LIKE '%' || :query || '%'
         ORDER BY
-           CASE WHEN UPPER(iata_code) = UPPER(:query) THEN 0
-                WHEN UPPER(icao_code) = UPPER(:query) THEN 1
+           CASE WHEN UPPER(iataCode) = UPPER(:query) THEN 0
+                WHEN UPPER(icaoCode) = UPPER(:query) THEN 1
                 ELSE 2 END,
            name
         LIMIT :limit
@@ -43,22 +40,22 @@ interface AirportDao {
     )
     suspend fun search(query: String, limit: Int = 50): List<AirportEntity>
 
-    @Query("SELECT * FROM airports WHERE iso_country = :country ORDER BY name")
+    @Query("SELECT * FROM airports WHERE isoCountry = :country ORDER BY name")
     suspend fun byCountry(country: String): List<AirportEntity>
 
-    @Query("SELECT DISTINCT iso_country FROM airports ORDER BY iso_country")
+    @Query("SELECT DISTINCT isoCountry FROM airports ORDER BY isoCountry")
     suspend fun countries(): List<String>
 
-    @Query("SELECT * FROM airports WHERE is_favorite = 1 ORDER BY name")
+    @Query("SELECT * FROM airports WHERE isFavorite = 1 ORDER BY name")
     fun observeFavorites(): Flow<List<AirportEntity>>
 
-    @Query("SELECT * FROM airports WHERE visited_at IS NOT NULL ORDER BY visited_at DESC")
+    @Query("SELECT * FROM airports WHERE visitedAt IS NOT NULL ORDER BY visitedAt DESC")
     fun observeVisited(): Flow<List<AirportEntity>>
 
-    @Query("UPDATE airports SET is_favorite = :favorite WHERE id = :id")
+    @Query("UPDATE airports SET isFavorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean)
 
-    @Query("UPDATE airports SET visited_at = :visitedAt WHERE id = :id")
+    @Query("UPDATE airports SET visitedAt = :visitedAt WHERE id = :id")
     suspend fun setVisitedAt(id: Long, visitedAt: Long?)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

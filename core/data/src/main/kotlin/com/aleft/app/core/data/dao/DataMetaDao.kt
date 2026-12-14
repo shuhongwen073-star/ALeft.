@@ -9,7 +9,7 @@ import com.aleft.app.core.data.db.DataMetaEntity
 @Dao
 interface DataMetaDao {
 
-    @Query("SELECT * FROM data_meta WHERE meta_key = :key LIMIT 1")
+    @Query("SELECT * FROM data_meta WHERE metaKey = :key LIMIT 1")
     suspend fun get(key: String): DataMetaEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

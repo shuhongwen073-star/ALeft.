@@ -171,7 +171,7 @@ class MapController(private val context: Context) {
                 PropertyFactory.iconImage(AIRCRAFT_IMAGE),
                 PropertyFactory.iconSize(1.1f),
                 PropertyFactory.iconAllowOverlap(true),
-                PropertyFactory.iconRotate(aircraftBearing),
+                PropertyFactory.iconRotate(aircraftBearing.toFloat()),
             ),
         )
     }
@@ -203,7 +203,7 @@ class MapController(private val context: Context) {
             PropertyFactory.iconImage(AIRCRAFT_IMAGE),
             PropertyFactory.iconSize(1.1f),
             PropertyFactory.iconAllowOverlap(true),
-            PropertyFactory.iconRotate(aircraftBearing),
+            PropertyFactory.iconRotate(aircraftBearing.toFloat()),
         )
         if (followEnabled) {
             val m = map ?: return

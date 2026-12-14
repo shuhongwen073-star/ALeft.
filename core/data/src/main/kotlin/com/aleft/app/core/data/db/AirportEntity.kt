@@ -11,9 +11,9 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "airports",
     indices = [
-        Index(value = ["iata_code"]),
-        Index(value = ["icao_code"]),
-        Index(value = ["iso_country"]),
+        Index(value = ["iataCode"]),
+        Index(value = ["icaoCode"]),
+        Index(value = ["isoCountry"]),
         Index(value = ["name"]),
         Index(value = ["municipality"]),
     ],

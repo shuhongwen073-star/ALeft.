@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import org.maplibre.android.MapView
+import org.maplibre.android.maps.MapView
 
 /**
  * 将 MapLibre MapView 嵌入 Compose（含生命周期管理）。
